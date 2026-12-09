@@ -1,0 +1,29 @@
+/* Cuadros Escondidos: herramientas, cuadrícula y pistas */
+.cuadros { display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100% }
+.cuadros .tools { flex: none; height: 50px; display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 6px; padding: 0 2px; overflow: hidden }
+.cuadros .tool { min-height: 46px; min-width: 50px; padding: 0 12px; border-radius: 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px;
+  box-shadow: 0 3px 0 var(--btn-edge); transition: transform .12s, background .2s }
+.cuadros .tool svg { width: 22px; height: 22px; flex: none; stroke: none }
+.cuadros .tool.zoom { margin-left: auto }
+.cuadros .tool.zoom svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round }
+.cuadros .tool[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: 0 3px 0 var(--accent-edge); transform: translateY(-1px) }
+.cuadros .tool .x, .cuadros .cells .x { fill: none; stroke: currentColor; stroke-width: .12; stroke-linecap: round }
+.cuadros .tool .gl { fill: rgba(255, 255, 255, .85) }
+.cuadros svg.grid { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: hidden }
+.cells .u { fill: var(--cell); stroke: var(--tray); stroke-width: .07 }
+.cells .f, .cells .pic { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: .06 } /* borde visible aunque el color se parezca al fondo */
+.cells .x { stroke: color-mix(in srgb, var(--muted) 85%, transparent); color: var(--muted) }
+.cells .gl { fill: rgba(255, 255, 255, .8); stroke: rgba(0, 0, 0, .25); stroke-width: .03 }
+.cells .gift { fill: var(--gold); stroke: color-mix(in srgb, var(--gold) 50%, #6b3a00); stroke-width: .02; pointer-events: none }
+.cells .hintc { fill: none; stroke: var(--accent); stroke-width: .1; animation: hintpulse 1.2s ease-in-out 3 }
+.cells .g5 { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: .05; fill: none; pointer-events: none }
+.cells .edge { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: .06 }
+.cells .pic { transform-box: fill-box; transform-origin: center; animation: reveal .6s ease-out both }
+@keyframes reveal { from { opacity: 0; scale: .4 } }
+@keyframes hintpulse { 50% { opacity: .3 } }
+.clues text.n { font-family: 'Baloo 2', sans-serif; font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: var(--ink) }
+.clues text.hid { fill: var(--muted) }
+.clues .chip { stroke: color-mix(in srgb, var(--ink) 20%, transparent); stroke-width: 1 }
+.clues .line { transition: opacity .3s }
+.clues .line.done { opacity: .32 }
+@media (prefers-reduced-motion: reduce) { .cells .pic, .cells .hintc { animation: none } }
