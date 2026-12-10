@@ -18,7 +18,7 @@ const swipe = (a, b, id = 1) => { const s = G.svg(); s.dispatch('pointerdown', a
 H.play(40); {
   const { lv } = D(); chk(lv.k === 1 && !D().L.needZoom && D().L.cs >= 28, 'nivel 40: un color, sin zoom, casillas grandes');
   for (let r = 0; r < lv.R; r++) { let c = 0; for (const [n] of lv.rowClues[r]) { while (!lv.sol[r * lv.C + c]) c++; if (!H.ended()) swipe([r, c], [r, c + n - 1]); c += n } }
-  chk(D().errors === 0 && H.ended() && H.endTitle() === '¡Perfecto!', 'ganar arrastrando: ' + H.endTitle());
+  chk(D().errors === 0 && H.ended() && /Perfecto|Impecable|De diez|Bordado|Fantástico/.test(H.endTitle()), 'ganar arrastrando: ' + H.endTitle());
 }
 // arrastrar en columna, X con el botón, error con la X y el arrastre se para en el primer error
 H.play(41); {
@@ -35,7 +35,7 @@ H.play(41); {
 // pista: gasta una, pone bien una casilla deducible y baja a dos estrellas
 H.play(5); { const before = +H.$('hints').textContent; const set0 = D().g.board.filter(v => v >= 0).length; H.click('bAction');
   chk(+H.$('hints').textContent === before - 1 && D().hintsUsed === 1 && D().errors === 0 && D().g.board.filter(v => v >= 0).length > set0, 'pista gasta una y pone casilla');
-  solveAll(); chk(H.endTitle() === '¡Muy bien!', 'con pista, dos estrellas: ' + H.endTitle()) }
+  solveAll(); chk(/Muy bien|Qué bien|Bien hecho|Genial/.test(H.endTitle()), 'con pista, dos estrellas: ' + H.endTitle()) }
 // pistas escondidas (mundo 5): se ven como «?» y se destapan al rellenar bien una casilla de su línea
 H.play(122); { const { lv, g } = D(), r = lv.hidRows.find(r => !g.rev.rows[r]);
   if (r == null) chk(lv.hidCols.length, 'hay pistas escondidas'); else {
