@@ -1,6 +1,6 @@
 {
-  "name": "Cuadros Escondidos",
-  "short_name": "Cuadros",
+  "name": "Casillas con Sorpresa",
+  "short_name": "Sorpresa",
   "description": "Descubre dibujos escondidos rellenando casillas con las pistas de los números.",
   "lang": "es",
   "start_url": "./",

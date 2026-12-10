@@ -123,7 +123,7 @@ function listen() {
 }
 
 return {
-  key: 'cuadros', title: 'Cuadros Escondidos', logo: 'Cuadros<br>Escondidos', tagline: 'Rellena casillas con los números y descubre el dibujo',
+  key: 'cuadros', title: 'Casillas con Sorpresa', logo: 'Casillas con<br>Sorpresa', tagline: 'Rellena casillas con los números y descubre el dibujo',
   worldLen: WORLD_LEN, dailyLevel: 140,
   firstTip: 'Los números dicen cuántas casillas seguidas van rellenas en cada fila y columna. Arrastra el dedo para rellenar varias.',
   modeInfo: { facil: '5 corazones · 3 pistas', medio: '4 corazones · 2 pistas', dificil: '3 corazones · 1 pista' },
