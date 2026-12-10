@@ -68,5 +68,5 @@ chk(medals.includes('first') && medals.includes('w10'), 'medallas: ' + medals);
 const stats = JSON.parse(H.store['cuadros.p.Ana.stats']); chk(stats.cells > 100 && stats.pics >= 14 && stats.lines > 0, 'estadísticas ' + JSON.stringify(stats));
 H.click('iExtras'); chk(H.$('mExtras').classList.contains('open'), 'extras');
 H.store['cuadros.p.Ana.max'] = '351'; H.click('bLevels'); for (let w = 0; w < 12; w++) H.click('mNext'); chk(H.$('mapTitle').textContent.includes('Sin final') || H.$('mapTitle').textContent.includes('sin Fin'), 'mapa sin fin: ' + H.$('mapTitle').textContent);
-chk(Object.keys(H.store).every(k => k.startsWith('cuadros.')), 'solo claves cuadros.*');
+chk(Object.keys(H.store).every(k => (k.startsWith('cuadros.') || k === 'juegos.current')), 'solo claves cuadros.*');
 console.log(`fallos: ${fails}`); process.exit(fails ? 1 : 0);

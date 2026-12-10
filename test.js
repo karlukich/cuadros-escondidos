@@ -64,7 +64,21 @@ chk(E.layout(lvAt(270), 360, 470, true).needZoom, 'tablero grande necesita zoom'
 for (const l of [1, 40, 100, 200, 240, 300]) { const lv = lvAt(l, 'medio'), Z = E.layout(lv, 340, 400, true);
   chk(Z.cs >= E.MIN_CELL && (!Z.zoomed || (Z.vw / Z.cs >= 6 && Z.vh / Z.cs >= 6)), `340×400 nivel ${l}: ${Z.cs}px, ${(Z.vw / Z.cs).toFixed(1)}×${(Z.vh / Z.cs).toFixed(1)} casillas`) }
 
-console.log(`dibujos usados: ${seen.size}/${E.ARTS.length}`);
+// colección: cada dibujo se resuelve por lógica sin regalos con 1, 2 y 3 colores (y en espejo), tiene tamaño de tablero,
+// nombre único y cabe en un móvil (casillas ≥ 28 px y, con zoom, al menos 6×6 a la vista)
+const names = new Set();
+for (const a of E.ARTS) { const w = a[1][0].length; chk(a[1].every(r => r.length === w) && E.TIERS.includes(E.artSize(a)), 'forma ' + a[0]); chk(!names.has(a[0]), 'nombre repetido ' + a[0]); names.add(a[0]);
+  for (let k = 1; k <= 3; k++) for (const m of [false, true]) { const lv = E.puzzleOf(a, k, m); lv.gifts = []; lv.hidRows = []; lv.hidCols = []; chk(E.logicSolvable(lv), `sin lógica: ${a[0]} k${k}${m ? ' espejo' : ''}`) }
+  for (let k = 1; k <= 3; k++) { const Z = E.layout(E.puzzleOf(a, k, false), 340, 400, true); chk(Z.cs >= E.MIN_CELL && (!Z.zoomed || (Z.vw / Z.cs >= 6 && Z.vh / Z.cs >= 6)), `pantalla ${a[0]} k${k}`) } }
+// repetición: en 1–300 de cada modo un dibujo no vuelve antes de 20 niveles; en 60 diarios seguidos, no antes de 30 días; entre todo salen todos
+const gapOf = seq => { const last = {}; let g = Infinity; seq.forEach((n, i) => { if (n in last) g = Math.min(g, i - last[n]); last[n] = i }); return g };
+const used = new Set(), gaps = [];
+for (const mode of ['facil', 'medio', 'dificil']) { const seq = Array.from({ length: 300 }, (_, i) => E.makeLevel(i + 1, mode, (i + 1) * 7919).name); seq.forEach(n => used.add(n)); gaps.push(gapOf(seq)) }
+const days = Array.from({ length: 60 }, (_, i) => { const d = new Date(2026, 11, 20 + i); return E.makeLevel(140, 'medio', d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), true).name });
+days.forEach(n => used.add(n)); gaps.push(gapOf(days));
+chk(gaps.slice(0, 3).every(g => g >= 20) && gaps[3] >= 30, 'repetición cercana: ' + gaps);
+chk(used.size === E.ARTS.length, `salen ${used.size}/${E.ARTS.length}: faltan ${E.ARTS.map(a => a[0]).filter(n => !used.has(n))}`);
+console.log(`dibujos: ${E.ARTS.length} · usados ${used.size} · distancia mínima entre repeticiones (fácil, medio, difícil, diario): ${gaps.join(', ')}`);
 for (let w = 0; w < 10; w++) { const p = E.levelSpec(w * 30 + 5); console.log(`mundo ${w + 1}: ${p.size}×, ${p.k} color(es), regalos ${p.gift >= 0 ? 'sí' : 'no'}, ocultas ${p.hide}, reloj ${p.timer}, vidas ${p.lives}`) }
 console.log(`fallos: ${fails} · generación más lenta: ${worst}ms (${worstAt})`);
 process.exit(fails ? 1 : 0);

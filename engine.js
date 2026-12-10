@@ -1,4 +1,4 @@
-// Motor de Cuadros Escondidos (nonogramas): dibujos, solucionador línea a línea, reglas de juego y generador, sin DOM.
+// Motor de Casillas con Sorpresa (nonogramas): dibujos, solucionador línea a línea, reglas de juego y generador, sin DOM.
 // Casilla del tablero del jugador: -1 sin tocar, 0 marcada con X (vacía), 1..k rellena con ese color.
 // Dominio de una casilla para el solucionador: máscara de bits (bit 0 = vacía, bit c = color c).
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
@@ -9,40 +9,101 @@ const PAL = { r: '#E8434B', o: '#FF922B', y: '#FFD43B', g: '#40C057', d: '#2B8A3
   v: '#9775FA', n: '#A0612B', k: '#3B3B4F', w: '#FFFFFF', s: '#ADB5BD', e: '#FFE0B8' };
 // Colección escrita a mano: [nombre con artículo, filas]. El tamaño de un dibujo es su lado mayor.
 const ARTS = [
+  // 5 casillas
   ['un corazón', ['.r.r.', 'rrrrr', 'rrrrr', '.rrr.', '..r..']],
   ['una seta', ['.rrr.', 'rwrwr', 'rrrrr', '..e..', '.eee.']],
   ['un árbol', ['.ggg.', 'ggggg', '.ggg.', '..n..', '.nnn.']],
-  ['una estrella', ['..y..', 'yyyyy', '.yyy.', '.yyy.', 'y...y']],
-  ['un gatito', ['o...o', 'ooooo', 'okoko', 'ooooo', '.ooo.']],
+  ['una estrella', ['..y..', 'yyyyy', '.yyy.', 'yy.yy', 'y...y']],
+  ['un gatito', ['oo.oo', 'ooooo', 'okoko', 'ooooo', '.ooo.']],
   ['una casita', ['..r..', '.rrr.', 'rrrrr', '.ene.', '.ene.']],
   ['un barquito', ['..r..', '..rr.', '..r..', 'nnnnn', '.nnn.']],
-  ['una manzana', ['....g..', '...n...', '.rr.rr.', 'rrrrrrr', 'rrrrrrr', 'rrrrrrr', '.rr.rr.']],
+  ['una margarita', ['.p.p.', 'ppypp', '.p.p.', '..g..', '.ggg.']],
+  ['una gota', ['..b..', '.bbb.', 'bbbbb', 'bbwbb', '.bbb.']],
+  ['un fantasma', ['.vvv.', 'vkvkv', 'vvvvv', 'vvvvv', 'v.v.v']],
+  ['una calabaza', ['..g..', 'ooooo', 'okoko', 'ooooo', '.ooo.']],
+  ['una camiseta', ['bb.bb', 'bbbbb', '.bbb.', '.bbb.', '.bbb.']],
+  ['un regalo', ['.r.r.', '..r..', 'yyryy', 'yyryy', 'yyryy']],
+  ['un sombrero', ['.kkk.', '.kkk.', '.rrr.', 'kkkkk']],
+  ['una cereza', ['...g.', '..g.g', '.gg.g', 'rr.rr', 'rr.rr']],
+  // 7 casillas
+  ['una manzana', ['...gg..', '...n...', '.rr.rr.', 'rrrrrrr', 'rrrrrrr', 'rrrrrrr', '.rr.rr.']],
   ['una pera', ['...n...', '...g...', '..ggg..', '..ggg..', '.ggggg.', 'ggggggg', '.ggggg.']],
   ['un patito', ['.yyy...', 'okyy...', '.yyy...', '..yyyyy', '.yyyyyy', '..yyyy.', 'bbbbbbb']],
-  ['el sol', ['y..y..y', '.yyyyy.', '.yyyyy.', 'yyyyyyy', '.yyyyy.', '.yyyyy.', 'y..y..y']],
-  ['la luna', ['..yyy..', '.yyy...', 'yyy....', 'yyy....', 'yyy....', '.yyy...', '..yyy..']],
+  ['el sol', ['.y.y.y.', '..ooo..', 'yoooooy', '.ooooo.', 'yoooooy', '..ooo..', '.y.y.y.']],
+  ['la luna', ['..yyyy.', '.yyy...', 'yyy....', 'yyy....', 'yyy....', '.yyy...', '..yyyy.']],
   ['un cactus', ['...g...', '...g.g.', 'g..g.g.', 'g..ggg.', 'gggg...', '...g...', '.nnnnn.']],
   ['un helado', ['..ppp..', '.ppppp.', '.ppppp.', '.ooooo.', '..ooo..', '..ooo..', '...o...']],
   ['una campana', ['...y...', '..yyy..', '.yyyyy.', '.yyyyy.', '.yyyyy.', 'yyyyyyy', '...n...']],
+  ['un pulpo', ['..vvv..', '.vvvvv.', '.vkvkv.', '.vvvvv.', 'vvvvvvv', 'v.v.v.v', 'v.v.v.v']],
+  ['un robot', ['...r...', '.sssss.', '.sksks.', '.sssss.', 'sbbbbbs', '.bbbbb.', '.ss.ss.']],
+  ['una tarta', ['.y.y.y.', '.r.r.r.', 'ppppppp', 'pwwwwwp', 'ppppppp', 'nnnnnnn']],
+  ['un caramelo', ['p.....p', 'pprrrpp', 'prrrrrp', 'pprrrpp', 'p.....p']],
+  ['una corona', ['y..y..y', 'yy.y.yy', 'yyyyyyy', 'yryyyby', 'yyyyyyy']],
+  ['una pelota', ['..rrr..', '.rrrrr.', 'yyyyyyy', 'yyyyyyy', 'bbbbbbb', '.bbbbb.', '..bbb..']],
+  ['un pollito', ['..yyy..', '.yykyy.', 'yyyyyoo', 'yyyyyy.', 'yyyyyy.', '.yyyy..', '..o.o..']],
+  ['un trozo de queso', ['......y', '....yyy', '..yyyyy', 'yyyyyyy', 'yyoyyyy', 'yyyyyoy', 'yyyyyyy']],
+  ['una hoja', ['....ggg', '..ggggg', '.ggdggg', '.gdgggg', 'ggdggg.', 'gdgg...', 'd......']],
+  ['una magdalena', ['...r...', '.ppppp.', 'ppppppp', 'ppppppp', '.nnnnn.', '.nnnnn.', '..nnn..']],
+  // 8 casillas
   ['una fresa', ['..gggg..', '...gg...', '.rrrrrr.', 'rryrryrr', 'rrrrrrrr', '.ryrrry.', '..rrrr..', '...rr...']],
-  ['un gato', ['o......o', 'oo....oo', 'oooooooo', 'okooooko', 'oooooooo', 'oooppooo', '.oooooo.', '..oooo..']],
+  ['un gato', ['.o....o.', 'oo....oo', 'oooooooo', 'okooooko', 'oooooooo', 'oooppooo', '.oooooo.', '..oooo..']],
   ['un pez', ['...bb...', '.bbbbb.b', 'bkbbbbbb', 'bbbbbbbb', 'bbbbbbbb', '.bbbbb.b', '...bb...']],
   ['una mariposa', ['vv....vv', 'vvv..vvv', 'vvvkkvvv', 'vpvkkvpv', '.vvkkvv.', 'vvvkkvvv', 'vv.kk.vv', 'v..kk..v']],
-  ['un cerdito', ['p......p', 'pp....pp', 'pppppppp', 'pkppppkp', 'pppppppp', 'pprkrkpp', '.pppppp.', '..pppp..']],
+  ['un cerdito', ['pp....pp', 'ppp..ppp', 'pppppppp', 'pkppppkp', 'pppppppp', 'pprkrkpp', '.pppppp.', '..pppp..']],
   ['una maceta', ['...rr...', '..rrrr..', '...rr...', '.g.gg.g.', '..gggg..', 'oooooooo', '.oooooo.', '..oooo..']],
-  ['un paraguas', ['...vv...', '.vvvvvv.', 'vvvvvvvv', '...k....', '...k....', '...k....', '.k.k....', '..k.....']],
+  ['un paraguas', ['...vv...', '.vvvvvv.', 'vvvvvvvv', '...k....', '...k....', '...k....', '.kkk....', '..k.....']],
+  ['una ballena', ['..c.c..b', '...c..bb', '.bbbbbb.', 'bkbbbbb.', 'bbbbbbb.', '.wwwww..']],
+  ['una zanahoria', ['.g.g.', '..g..', 'ooooo', 'ooooo', '.ooo.', '.ooo.', '..o..', '..o..']],
+  ['una cometa', ['...r....', '..ryr...', '.rryrr..', 'yyyyyyy.', '.rryrr..', '..ryr...', '...r....', '...bb.b.']],
+  ['un reloj', ['..kkkk..', '.kwwwwk.', 'kwwkwwwk', 'kwwkwwwk', 'kwwkkkwk', 'kwwwwwwk', '.kwwwwk.', '..kkkk..']],
+  ['un sombrero de bruja', ['....kk..', '...kkk..', '...kkk..', '..kkkk..', '..vvvv..', '.kkkkkk.', 'kkkkkkkk']],
+  ['una bellota', ['...n....', '.nnnnnn.', 'nnnnnnnn', '.oooooo.', '.oooooo.', '..oooo..', '...oo...']],
+  ['un pájaro', ['..bb....', '.bkbbb..', 'obbbb..b', '..bbbbbb', '..bbbbb.', '...bbb..', '...o.o..']],
+  ['una abeja', ['.cc..cc.', '..c..c..', '..yyyy..', '.kkkkkk.', '.yyyyyy.', '.kkkkkk.', '..yyyy..', '...kk...']],
+  ['un camión', ['rrrrr...', 'rrrrrbb.', 'rrrrrbcb', 'rrrrrbbb', 'rrrrrbbb', '.kk...k.']],
+  ['un ratón', ['ss....ss', 'spssssps', '.ssssss.', '.skssks.', '.ssssss.', '..sppss.', '...ss...']],
+  ['un globo', ['..rrrr..', '.rrrrrr.', '.rwrrrr.', '.rrrrrr.', '..rrrr..', '...rr...', '...kk...', '...k....']],
+  // 10 casillas
   ['una sandía', ['rrrrrrrrrr', 'rkrrrrkrrr', 'rrrrkrrrkr', 'grrrrrrrrg', '.grrkrrrg.', '.ggrrrrgg.', '..gggggg..', '...gggg...']],
-  ['un búho', ['n........n', 'nn......nn', 'nnnnnnnnnn', 'nwwwnnwwwn', 'nwkwnnwkwn', 'nwwwoowwwn', 'nnnnoonnnn', 'nneeeeeenn', '.neeeeeen.', '..oo..oo..']],
+  ['un búho', ['n........n', 'nn......nn', '.nnnnnnnn.', 'nwwwnnwwwn', 'nwkwnnwkwn', 'nwwwoowwwn', 'nnnnoonnnn', 'nneeeeeenn', '.neeeeeen.', '..oo..oo..']],
   ['una rana', ['.gg....gg.', 'gwkg..gwkg', 'gggggggggg', 'gggggggggg', 'ggrrrrrrgg', 'gggggggggg', '.gggggggg.', 'gg.gggg.gg', 'g........g']],
   ['una casa', ['....rr....', '...rrrr...', '..rrrrrr..', '.rrrrrrrr.', 'rrrrrrrrrr', '.eeeeeeee.', '.ebbeenne.', '.ebbeenne.', '.eeeeenne.', 'gggggggggg']],
   ['un perro', ['.nn....nn.', 'nnneeeennn', 'nneeeeeenn', 'nnekeekenn', 'nneeeeeenn', 'nneekkeenn', '..eeeeee..', '..eerree..', '...eeee...']],
   ['una mariquita', ['...kkkk...', '..kkkkkk..', '.rrrkkrrr.', 'rrkrkkrkrr', 'rrrrkkrrrr', 'rkrrkkrrkr', 'rrrrkkrrrr', '.rrrkkrrr.', '..rrkkrr..', '...rkkr...']],
-  ['un caracol', ['k..k......', '.kk..ooo..', '.ee.oonoo.', '.eeoonnnoo', '.eeonoonno', '.eeonnnono', '.eeoonooo.', 'eeeeeeeeee', 'eeeeeeeee.']],
+  ['un caracol', ['kk.k......', '.kk..ooo..', '.ee.oonoo.', '.eeoonnnoo', '.eeonoonno', '.eeonnnono', '.eeoonooo.', 'eeeeeeeeee', 'eeeeeeeee.']],
   ['un coche', ['..rrrrr...', '.rccrccr..', 'rrrrrrrrrr', 'rrrrrrrrry', 'rkkrrrrkkr', '.kk....kk.']],
   ['un cohete', ['...rr...', '..rrrr..', '..wwww..', '..wccw..', '..wccw..', '..wwww..', '..wwww..', '.rwwwwr.', 'rr.ww.rr', '...oo...']],
   ['un pingüino', ['...kkkk...', '..kkkkkk..', '..kwkkwk..', '..kkookk..', '.kkwwwwkk.', 'kkwwwwwwkk', 'k.wwwwww.k', '..wwwwww..', '...wwww...', '..oo..oo..']],
-  ['un tulipán', ['..r.rr.r..', '..rrrrrr..', '..rrrrrr..', '..rrrrrr..', '...rrrr...', '....gg....', '.g..gg..g.', '.gg.gg.gg.', '..gggggg..', '....gg....']],
+  ['un tulipán', ['..r.rr.r..', '..rrrrrr..', '..rrrrrr..', '..rrrrrr..', '...rrrr...', '....gg....', '....gg..g.', '.gg.gg.gg.', '..gggggg..', '....gg....']],
   ['una seta grande', ['...rrrr...', '.rrwrrrrr.', 'rrrrrrwrrr', 'rwrrrrrrrr', 'rrrrwrrrwr', '.rrrrrrrr.', '...eeee...', '...eeee...', '...eeee...', '..eeeeee..']],
+  ['un faro', ['....kk....', '...kyyk...', '...kkkk...', '...rrrr...', '...wwww...', '..rrrrrr..', '..wwwwww..', '..rrrrrr..', '.nnnnnnnn.', 'bbbbbbbbbb']],
+  ['un elefante', ['.ssss.....', 'ssppsssss.', 'skppssssss', 'ssppssssss', 's.ssssssss', 's.ssssssss', 's..ss..ss.', '...ss..ss.']],
+  ['un oso', ['.nn....nn.', 'nnnnnnnnnn', '.nnnnnnnn.', '.nknnnnkn.', '.nnnnnnnn.', '.nneeeenn.', '.nnekkenn.', '..neeeen..', '...nnnn...']],
+  ['un zorro', ['oo......oo', 'ooo....ooo', 'oooooooooo', 'ookooookoo', 'oooooooooo', 'wwwoooowww', '.wwwwwwww.', '..wwkkww..', '...wwww...', '....ww....']],
+  ['un panda', ['kk......kk', 'kkwwwwwwkk', '.wwwwwwww.', 'wkkwwwwkkw', 'wkkwwwwkkw', 'wwwwkkwwww', '.wwwwwwww.', '..wwkkww..', '...wwww...']],
+  ['un dinosaurio', ['.....gggg.', '.....gkggg', '.....ggggg', '.....ggg..', 'g...ggggg.', 'gg.gdgdgg.', '.gggggggg.', '..gggggg..', '...g..g...', '...gg.gg..']],
+  ['un delfín', ['.....b....', '....bb....', '.bbbbbbb..', '.bkbbbbbb.', 'bbbbbbbbbb', '..wwwwbbbb', '.......bb.', '......b..b']],
+  ['una medusa', ['...pppp...', '.pppppppp.', 'pppppppppp', 'ppkppppkpp', 'pppppppppp', 'v.v.vv.v.v', 'v.v.vv.v.v', '.v..vv..v.', '.v......v.']],
+  ['un cangrejo', ['rr......rr', 'r.r....r.r', 'rr.k..k.rr', '.r.k..k.r.', '..rrrrrr..', '.rrrrrrrr.', 'rrrrrrrrrr', '.rrrrrrrr.', 'r.r.rr.r.r', 'r.r....r.r']],
+  ['una hamburguesa', ['..oooooo..', '.oowooooo.', 'oooooowooo', 'gggggggggg', 'rrrrrrrrrr', 'nnnnnnnnnn', 'yyyyyyyyyy', 'nnnnnnnnnn', 'oooooooooo', '.oooooooo.']],
+  ['una porción de pizza', ['nnnnnnnnnn', 'yyryyyyryy', '.yyyyryyy.', '.yryyyyyy.', '..yyyyry..', '..yyyyyy..', '...yryy...', '...yyyy...', '....yy....']],
+  ['un dónut', ['...pppp...', '.ppbpppyp.', 'pyppppppbp', 'ppp....ppp', 'pbp....pyp', 'ppp....ppp', 'pppppbpppp', '.yppppppb.', '..nnnnnn..', '...nnnn...']],
+  ['un tren', ['.kk.......', '.kk...rrrr', '.kk...rccr', 'rrrrrrrccr', 'rrrrrrrrrr', 'rrrrrrrrrr', 'yrrrrrrrrr', '.kk.kk.kk.', '.kk.kk.kk.']],
+  ['un avión', ['....bb....', '...bccb...', '...bbbb...', '.bbbbbbbb.', 'bbbbbbbbbb', '....bb....', '....bb....', '....bb....', '..bbbbbb..', '....bb....']],
+  ['un castillo', ['....krr...', '....k.....', 's.s.ss.s.s', 'ssssssssss', 'skssssssks', 'ssssssssss', 'sssnnnnsss', 'sssnnnnsss', 'sssnnnnsss', 'gggggggggg']],
+  ['una guitarra', ['..nn..', '..kk..', '..kk..', '..kk..', '.oooo.', 'oooooo', '.okko.', 'ookkoo', 'oooooo', '.oooo.']],
+  ['una televisión', ['..k....k..', '..kk..kk..', '....kk....', 'nnnnnnnnnn', 'nccccccnsn', 'nccccccnnn', 'nccccccnsn', 'nccccccnnn', 'nnnnnnnnnn', '.nn....nn.']],
+  ['un muñeco de nieve', ['...kkkk...', '...kkkk...', '..kkkkkk..', '..wwwwww..', '..wkwwkw..', '..wwwoooo.', '...wwww...', '.wwwwwwww.', 'wwwwkwwwww', '.wwwwwwww.']],
+  ['un árbol de Navidad', ['....yy....', '....gg....', '...gggg...', '..ggrggg..', '...gggg...', '..ggggyg..', '.grgggggg.', 'gggggggrgg', '....nn....', '...nnnn...']],
+  ['un racimo de uvas', ['....n.....', '....n.gg..', '.vvvvvgg..', 'vvpvvvvv..', 'vvvvvpvvv.', '.vvvvvvv..', '.vpvvvpv..', '..vvvvv...', '...vpv....', '....v.....']],
+  ['un plátano', ['.........n', '........yy', '.......yyy', '......yyy.', '.....yyyy.', 'y...yyyy..', 'yyyyyyy...', '.yyyyy....']],
+  ['una cámara de fotos', ['.kkk...r..', 'kkkkkkkkkk', 'kkksssskkk', 'kksbbbbskk', 'kksbcbbskk', 'kksbbbbskk', 'kkksssskkk', 'kkkkkkkkkk']],
+  ['un submarino', ['.....k....', '.....kk...', '....yyyy..', '.yyyyyyyy.', 'ycyycyycyy', 'yyyyyyyyyy', '.yyyyyyyy.']],
+  ['un polo', ['.pppp.', 'pppppp', 'pppppp', 'oooooo', 'oooooo', 'yyyyyy', 'yyyyyy', '.yyyy.', '..nn..', '..nn..']],
+  ['un autobús', ['.yyyyyyyyy', 'yccyccyccy', 'yccyccyccy', 'yyyyyyyyyy', 'yyyyyyyyyy', 'ykkyyyykky', '.kk....kk.']],
+  ['un tractor', ['.gggg.....', '.gccg..k..', '.gccg..k..', 'gggggggggg', 'gggggggggg', '.kkk...kk.', 'kkkkk..kk.', '.kkk......']],
+  ['un erizo', ['..n.n.n...', '.nnnnnnn..', 'nnnnnnnee.', 'nnnnnnneke', 'nnnnnneeek', '.nnnnneee.', '..e..e....']],
+  // 12 casillas
   ['una tetera', ['.....kk.....', '...bbbbbb...', 'b.bbbbbbbb..', 'bbbbwbbbbb.b', 'b.bbwbbbbbbb', 'b.bbbbbbbbb.', 'bbbbbbbbbb..', '..bbbbbbbb..', '...bbbbbb...']],
   ['un girasol', ['..y.yy.y..', '.yyyyyyyy.', 'yyynnnnyyy', '.ynnnnnny.', 'yynnnnnnyy', '.ynnnnnny.', 'yyynnnnyyy', '.yyyyyyyy.', '..y.yy.y..', '....gg....', '.gg.gg.gg.', '..gggggg..']],
   ['una piña', ['...g.gg.g...', '....gggg....', '.....gg.....', '...yyyyyy...', '..yoyyyyoy..', '.yyyoyyoyyy.', '.yyyyooyyyy.', '.yyyoyyoyyy.', '.yyoyyyyoyy.', '..yyyyyyyy..', '...yyyyyy...']],
@@ -50,11 +111,30 @@ const ARTS = [
   ['una lámpara', ['...oooooo...', '..oooooooo..', '.oooooooooo.', 'oooooooooooo', '.....nn.....', '.....nn.....', '.....nn.....', '.....nn.....', '....nnnn....', '..nnnnnnnn..']],
   ['una oveja', ['..ww.ww.....', '.wwwwwwww...', 'wwwwwwwwwkk.', 'wwwwwwwwkkkk', 'wwwwwwwwkwkk', '.wwwwwwwkkk.', '..wwwwwww...', '..k.k..k.k..', '..k.k..k.k..']],
   ['una taza', ['...s.s.s....', '....s.s.....', 'bbbbbbbbbb..', 'bbbbbbbbbbbb', 'bbbbbbbbbb.b', 'bbbbbbbbbb.b', 'bbbbbbbbbbbb', '.bbbbbbbb...', '..bbbbbb....', '.kkkkkkkkkk.']],
+  ['un león', ['..oooooooo..', '.oooooooooo.', 'oooyyyyyyooo', 'ooyyyyyyyyoo', 'ooykyyyykyoo', 'ooyyyyyyyyoo', 'ooyyynnyyyoo', 'ooyyyyyyyyoo', 'oooyykkyyooo', '.ooyyyyyyoo.', '..oooooooo..', '....oooo....']],
+  ['un mono', ['...nnnnnn...', '..nnnnnnnn..', '.nnnnnnnnnn.', 'eneekeekeene', 'eneeeeeeeene', '.neeeeeeeen.', '.neeekkeeen.', '..neeeeeen..', '..nekkkken..', '...neeeen...', '....nnnn....']],
+  ['un ovni', ['....cccc....', '...ccggcc...', '...cgkkgc...', '.ssssssssss.', 'syssyssyssys', '.ssssssssss.', '....yyyy....', '...yyyyyy...', '..yyyyyyyy..', '.yyyyyyyyyy.']],
+  ['un planeta', ['....oooo....', '..oooooooo..', '.oooooooooo.', 'yyyyyyyyyyyy', '.oooooooooo.', '.orrrrrrrro.', '..oooooooo..', '....oooo....']],
+  ['un arcoíris', ['....rrrr....', '.rrrrrrrrrr.', 'rroooooooorr', 'ooooyyyyoooo', 'oyyyyyyyyyyo', 'yyyggggggyyy', 'wwwg....gwww', 'www......www']],
+  ['un tiburón', ['.....b......', '....bb......', '..bbbb......', '.bbbbbbbbb.b', 'bkbbbbbbbbbb', 'wwwwwwwbbbbb', '.wwwwwwbbb.b', '...bb....b..']],
+  ['un barco pirata', ['.....kkk....', '.....k......', '..wwwkwwww..', '..wwwkwwww..', '..wwwkwwww..', '.....k......', '.....k......', 'nnnnnnnnnnnn', 'nnynnynnynnn', '.nnnnnnnnnn.', '..nnnnnnnn..', 'bbbbbbbbbbbb']],
+  ['un helicóptero', ['kkkkkkkkkk..', '....k.......', '..rrrrr.....', '.rcccrrr....', 'rccccrrrrrrr', 'rrrrrrrr..rk', '.rrrrrr.....', '..k...k.....', 'kkkkkkkk....']],
+  ['un despertador', ['.kk......kk.', 'kkk.rrrr.kkk', '..rrwwwwrr..', '.rwwwkwwwwr.', '.rwwwkwwwwr.', '.rwwwkwwwwr.', '.rwwwkkkkwr.', '.rwwwwwwwwr.', '..rrwwwwrr..', '...rrrrrr...', '..kk....kk..']],
+  ['una tarta de cumpleaños', ['..y..yy..y..', '..r..rr..r..', '..r..rr..r..', 'pppppppppppp', 'ppwppwppwppw', 'pppppppppppp', 'nnnnnnnnnnnn', 'wwwwwwwwwwww', 'nnnnnnnnnnnn', '.ssssssssss.']],
+  ['un koala', ['.sss....sss.', 'spppssssppps', 'sspsssssspss', '.ssssssssss.', '.ssksssskss.', '.ssssssssss.', '.sssskkssss.', '..sskkkkss..', '...sskkss...', '....ssss....']],
+  ['un camión de bomberos', ['ssssssss....', 'rrrrrrrrrr..', 'rrrrrrrrrcc.', 'rwrrwrrrrccr', 'rrrrrrrrrrrr', 'rrrrrrrrrrry', '.kk....kk...', '.kk....kk...']],
+  ['un tucán', ['..kkkk......', '.kkkkkkooo..', 'kkwwkkoooooo', 'kwkwkkoooor.', 'kwwwkkrr....', 'kyyyykk.....', 'kyyyykk.....', '.kkkkkk.....', '.kkkkkk.....', '..kkkkk.....', '..kkk.......', '...oo.......']],
+  ['un helado de tres bolas', ['.....rr.....', '....pppp....', '...pppppp...', '..ggggyyyy..', '.gggggyyyyy.', '.gggggyyyyy.', '..oooooooo..', '..onoonoon..', '...oooooo...', '...onoono...', '....oooo....', '.....oo.....']],
+  ['un loro', ['....rrrr....', '...rrrrrr...', '..rwkrrrr...', '.ssrrrrrr...', 'ssssrrrrr...', '.ss.rrrrrr..', '....rryyrr..', '....rryybb..', '.....ryybbb.', '.....rrbbbb.', '......bbbb..', '.......bb...']],
+  ['un payaso', ['.....bb.....', '....bbbb....', '...bbbbbb...', 'rr.wwwwww.rr', 'rrwwkwwkwwrr', 'rrwwwwwwwwrr', '.rwwwrrwwwr.', '..wwwrrwww..', '..wrwwwwrw..', '...wrrrrw...', '....wwww....']],
+  // 15 casillas
   ['un manzano', ['.....ggggg.....', '...ggggggggg...', '..gggrggggrgg..', '.ggggggggggggg.', '.ggrgggggggrgg.', 'ggggggrgggggggg', 'gggggggggggrggg', '.ggrgggggggggg.', '..gggggrggggg..', '....ggnnngg....', '......nnn......', '......nnn......', '......nnn......', '.....nnnnn.....', '...ggnnnnngg...']],
   ['una gallina', ['....rr.........', '...rrr.........', '..wwww.........', '.wkwww.........', 'owwwww.......ww', '.rwwww......www', '..wwwww....wwww', '..wwwwwwwwwwww.', '..wwwwwwwwwwww.', '...wwwwwwwwww..', '....wwwwwwww...', '.....wwwwww....', '......o..o.....', '......o..o.....', '.....oo.oo.....']],
-  ['una tortuga', ['....ddddddd....', '...dgddgddgd...', '..ddddddddddd..', '.ddgddgddgddd..', '.ddddddddddddgg', 'dddgddgddgddgkg', 'ggggggggggggggg', '..gg......gg...', '..gg......gg...']],
+  ['una tortuga', ['....ddddddd....', '...ddggdggdd...', '..ddggdddggdd..', '.ddddddddddd...', '.ddggddddggddgg', 'dddggddddggdgkg', 'ggggggggggggggg', '..gg......gg...', '..gg......gg...']],
   ['un velero', ['.......k.......', '.......krr.....', '......wk.......', '.....wwkw......', '....wwwkww.....', '...wwwwkwww....', '..wwwwwkwwww...', '.wwwwwwkwwwww..', '.......k.......', 'nnnnnnnnnnnnnnn', '.nnnnnnnnnnnnn.', '..nnnnnnnnnnn..', 'b.bb.bb.bb.bb.b']],
-  ['una flor', ['....ppp.ppp....', '...ppppppppp...', '...pppyyyppp...', '....ppyyypp....', '...pppyyyppp...', '...ppppppppp...', '....ppp.ppp....', '.......g.......', '..gg...g...gg..', '...gg..g..gg...', '....ggggggg....', '..ooooooooooo..', '...ooooooooo...', '...ooooooooo...', '....ooooooo....']],
+  ['una flor', ['....ppp.ppp....', '...ppppppppp...', '...pppyyyppp...', '....ppyyypp....', '...pppyyyppp...', '...ppppppppp...', '....ppp.ppp....', '.......g.......', '..ggg..g...gg..', '...gg..g..gg...', '....ggggggg....', '..ooooooooooo..', '...ooooooooo...', '...ooooooooo...', '....ooooooo....']],
+  ['un pez payaso', ['....wooowo.....', '..oowooowok..oo', '.ooowooowookooo', 'ookowooowookoo.', 'oooowooowookoo.', '.ooowooowookooo', '..oowooowok..oo', '....wooowo.....']],
+  ['una jirafa', ['.n.n......', '.yyyy.....', 'yykyyy....', 'yyyyyy....', '..yny.....', '..yyy.....', '..nyy.....', '..yyn.....', '..yyyyyyy.', '..ynyyynyy', '..yyyynyyy', '..yyyyyyy.', '..y.y.y.y.', '..y.y.y.y.', '..n.n.n.n.']],
 ];
 const artSize = a => Math.max(a[1].length, a[1][0].length);
 const TIERS = [5, 7, 8, 10, 12, 15];
@@ -114,7 +194,8 @@ function puzzleOf(art, k, mirror) {
   const order = Object.keys(freq).sort((a, b) => freq[b] - freq[a] || (a < b ? -1 : 1)); k = Math.max(1, Math.min(k, order.length));
   const group = ch => ch === '.' ? 0 : Math.min(order.indexOf(ch), k - 1) + 1;
   const sol = []; for (const r of rows) for (const ch of r) sol.push(group(ch));
-  const lv = { name: art[0], R, C, k, sol, pic: rows.join(''), inks: order.slice(0, k).map(ch => PAL[ch]) };
+  // al jugar, el blanco se pinta gris para distinguirlo de una casilla vacía (el dibujo final sí sale en blanco)
+  const lv = { name: art[0], R, C, k, sol, pic: rows.join(''), inks: order.slice(0, k).map(ch => ch === 'w' ? '#CED4DA' : PAL[ch]) };
   lv.rowClues = Array.from({ length: R }, (_, r) => cluesOf(sol.slice(r * C, (r + 1) * C)));
   lv.colClues = Array.from({ length: C }, (_, c) => cluesOf(sol.filter((_, i) => i % C === c)));
   return lv;
@@ -144,7 +225,7 @@ const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = M
 function dress(art, p, mirror, r) {
   const lv = puzzleOf(art, p.k, mirror), N = lv.R * lv.C; lv.gifts = []; lv.hidRows = []; lv.hidCols = [];
   if (p.gift >= 0) { // regalos: unas cuantas casillas al azar y, si hace falta, las justas para que se pueda resolver sin adivinar
-    const cells = shuffle([...Array(N).keys()], r).sort((a, b) => (lv.sol[b] > 0) - (lv.sol[a] > 0)); lv.gifts = cells.slice(0, Math.round(N * p.gift));
+    const cells = shuffle([...Array(N).keys()], r).sort((a, b) => (lv.sol[b] > 0) - (lv.sol[a] > 0)); lv.gifts = cells.slice(0, Math.max(2, Math.round(N * p.gift)));
     const d = startDom(lv); propagate(lv, d, revealOf(lv));
     while (!solvedDom(d)) { const open = [...d.keys()].filter(i => !single(d[i])), i = open.find(i => lv.sol[i]) ?? open[0];
       lv.gifts.push(i); d[i] = 1 << lv.sol[i]; propagate(lv, d, revealOf(lv)) }
@@ -157,14 +238,31 @@ function dress(art, p, mirror, r) {
   }
   return lv;
 }
-function makeLevel(l, mode, seed, daily = false) {
-  const p = levelSpec(l, mode), r = rng(seed);
-  let lv = null;
-  for (let t = p.tier; !lv && t >= 0; t--) {
-    let pool = ARTS.filter(a => artSize(a) === TIERS[t]); const many = pool.filter(a => new Set(a[1].join('').replace(/\./g, '')).size >= p.k); if (many.length) pool = many;
-    const start = daily ? Math.floor(r() * pool.length) : (l + 7 * p.world) % pool.length, mirror = daily ? r() < .5 : Math.floor(l / pool.length) % 2 === 1;
-    for (let k = 0; k < pool.length * 2 && !lv; k++) lv = dress(pool[(start + k) % pool.length], p, k >= pool.length ? !mirror : mirror, r);
+// Reparto: dibujos del tamaño del nivel con colores suficientes para sus reglas
+const nColors = a => new Set(a[1].join('').replace(/\./g, '')).size;
+function poolOf(p) { const pool = [...ARTS.keys()].filter(i => artSize(ARTS[i]) === TIERS[p.tier]), many = pool.filter(i => nColors(ARTS[i]) >= p.k); return [pool, many.length ? many : pool] }
+// Historia: en cada nivel sale el dibujo de su tamaño que lleva más tiempo sin salir (la 2.ª vez, en espejo). Cada modo empieza
+// la colección por un sitio distinto para que entre los tres salgan todos. Se calcula desde el nivel 1 y se guarda.
+const DEALS = {};
+function dealArt(l, mode) {
+  const D = DEALS[mode] || (DEALS[mode] = { picks: [null], last: ARTS.map(() => -1), uses: ARTS.map(() => 0) }), mi = Object.keys(MODE_TUNE).indexOf(mode);
+  for (let j = D.picks.length; j <= l; j++) {
+    const [pool, cand] = poolOf(levelSpec(j, mode)), off = Math.round(pool.length * mi / 3), rank = i => (pool.indexOf(i) - off + pool.length) % pool.length;
+    const i = cand.reduce((b, i) => D.last[i] < D.last[b] || (D.last[i] === D.last[b] && rank(i) < rank(b)) ? i : b);
+    D.picks.push([i, D.uses[i]++ % 2 === 1]); D.last[i] = j;
   }
+  return D.picks[l];
+}
+// Reto diario: la semilla es la fecha (AAAAMMDD); cada día sale el siguiente dibujo de la colección, así no se repite hasta darle la vuelta.
+function dailyArt(p, seed) {
+  const day = Math.floor(Date.UTC(Math.floor(seed / 1e4), Math.floor(seed / 100) % 100 - 1, seed % 100) / 864e5), [, cand] = poolOf(p), n = cand.length;
+  return [cand[((day % n) + n) % n], Math.floor(day / n) % 2 === 1];
+}
+function makeLevel(l, mode, seed, daily = false) {
+  if (!MODE_TUNE[mode]) mode = 'facil';
+  const p = levelSpec(l, mode), r = rng(seed), [i, mirror] = daily ? dailyArt(p, seed) : dealArt(l, mode);
+  // todos los dibujos se resuelven sin regalos (lo comprueba test.js); por si acaso, con gift 0 se regalan las casillas justas
+  const lv = dress(ARTS[i], p, mirror, r) || dress(ARTS[i], { ...p, gift: 0 }, mirror, r);
   lv.spec = p; lv.lives = p.lives; lv.hints = p.hints;
   lv.seconds = p.timer ? Math.ceil(lv.R * lv.C * p.sec / 5) * 5 + 30 : 0;
   return lv;

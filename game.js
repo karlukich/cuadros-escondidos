@@ -1,4 +1,4 @@
-// Cuadros Escondidos: tablero, pistas, arrastre, zoom y paneo. Las reglas están en engine.js; el armazón (shell.js) pone el resto.
+// Casillas con Sorpresa: tablero, pistas, arrastre, zoom y paneo. Las reglas están en engine.js; el armazón (shell.js) pone el resto.
 const GAME = (() => {
 const NS = 'http://www.w3.org/2000/svg';
 const GLYPH = ['', '', '<circle cx=".5" cy=".5" r=".13" class="gl"/>', '<path d="M.5 .33L.67 .5 .5 .67 .33 .5z" class="gl"/>']; // forma extra para el 2.º y 3.er color
@@ -73,7 +73,7 @@ function put(i, v) {
     S.tip(`Esa casilla ${lv.sol[i] ? 'iba rellena' : 'iba vacía'}. Te ${lives === 1 ? 'queda 1 corazón' : `quedan ${lives} corazones`}.`);
   } else { if (v > 0) S.stat('cells'); S.sfx(v > 0 ? 'tap' : 'soft'); S.buzz(5) }
   if (res.rows.length || res.cols.length) { S.sfx('clear'); S.stat('lines', res.rows.length + res.cols.length) }
-  if (res.revealed.length) { S.sfx('pop'); S.tip('¡Se ha destapado una pista!') }
+  if (res.revealed.length) { S.sfx('pop'); S.tip('¡Se ha destapado un número!') }
   renderGrid(); renderClues(); hud(res.k === 'err');
   if (g.won) win();
   return res.k !== 'err';
@@ -89,7 +89,7 @@ function hint() {
   const i = hintCell(g); if (i < 0) return;
   hints--; hintsUsed++; lastHint = i; S.sfx('pop');
   if (L.zoomed) relayout([Math.floor(i / lv.C) + .5, i % lv.C + .5]);
-  S.tip('Esta casilla se deduce de sus pistas: mira su fila y su columna.'); put(i, lv.sol[i]);
+  S.tip('Esta casilla sale de los números de su fila y su columna.'); put(i, lv.sol[i]);
 }
 
 // ---------- dedo: rellenar arrastrando en línea recta, mover el tablero desde las pistas, tocar para acercar ----------
@@ -125,7 +125,7 @@ function listen() {
 return {
   key: 'cuadros', title: 'Casillas con Sorpresa', logo: 'Casillas con<br>Sorpresa', tagline: 'Rellena casillas con los números y descubre el dibujo',
   worldLen: WORLD_LEN, dailyLevel: 140,
-  firstTip: 'Los números dicen cuántas casillas seguidas van rellenas en cada fila y columna. Arrastra el dedo para rellenar varias.',
+  firstTip: 'Cada número dice cuántas casillas seguidas van rellenas en su fila o columna. Arrastra el dedo para rellenar varias y marca con la X las que van vacías.',
   modeInfo: { facil: '5 corazones · 3 pistas', medio: '4 corazones · 2 pistas', dificil: '3 corazones · 1 pista' },
   actionLabel: 'Pista',
   stats: [{ key: 'cells', label: 'casillas rellenas' }, { key: 'lines', label: 'líneas completas' }, { key: 'pics', label: 'dibujos descubiertos' }],

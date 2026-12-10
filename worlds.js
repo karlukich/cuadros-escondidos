@@ -1,4 +1,4 @@
-// Historia de Cuadros Escondidos: 10 mundos y un final sin fin. Una sola lista para que nada se desalinee.
+// Historia de Casillas con Sorpresa: 10 mundos y un final sin fin. Una sola lista para que nada se desalinee.
 // news = la regla nueva del mundo (debe existir en engine.js: MECH_AT), tip = cómo se juega esa regla.
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const PIXH = c => `<g fill="${c}">${[[-2, -2], [0, -2], [-3, -1], [-2, -1], [-1, -1], [0, -1], [1, -1], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [-2, 1], [-1, 1], [0, 1], [-1, 2]].map(([x, y]) => `<rect x="${x * 4 + 2}" y="${y * 4 - 2}" width="3.6" height="3.6"/>`).join('')}</g>`;
@@ -13,7 +13,7 @@ const stall = (x, c) => `<g transform="translate(${x} 70)"><rect x="-28" y="20" 
 const WORLD_DATA = [
   { name: 'El Costurero', c: '#9775FA', theme: ['#B197FC', '#F783AC', '#FFD43B'], news: 'lo básico',
     intro: 'La abuela Rosa guardaba sus dibujos de punto de cruz en un libro mágico. Una noche de viento, el libro se abrió y los dibujos se escondieron en cuadrículas de números. Ovillo, su gatita de lana, te pide ayuda. Cada número dice cuántas casillas seguidas van rellenas en esa fila o columna. Si hay varios, entre ellos va al menos un hueco.',
-    mid: 'Ovillo ronronea al ver el primer corazón: «¡Así eran! Mira bien los números grandes: casi siempre te dicen por dónde empezar».',
+    mid: 'Ovillo ronronea al ver los primeros dibujos: «¡Así eran! Mira bien los números grandes: casi siempre te dicen por dónde empezar».',
     outro: 'El costurero está en orden, pero por la ventana se ve un dibujo enorme escondido entre las flores del jardín.',
     scene: () => `<rect x="0" y="0" width="400" height="160" fill="color-mix(in srgb, var(--t1) 25%, #FFF8EE)"/><path d="M0 128 H400 V160 H0z" fill="#C08A4A"/>` +
       `<g transform="translate(110 96)"><rect x="-50" y="0" width="100" height="32" rx="6" fill="var(--t1)"/><path d="M-50 0 Q0 -26 50 0z" fill="var(--t2)"/></g>` +
@@ -21,7 +21,7 @@ const WORLD_DATA = [
     decos: [YARN('var(--t2)'), BUTTON('var(--t1)'), PIXH('var(--t2)'), `<path d="M-12 12 L12 -12" stroke="#ADB5BD" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="9" cy="-9" rx="1.6" ry="3" transform="rotate(45 9 -9)" fill="none" stroke="#868E96"/>`],
     landmark: ['El costurero', `<rect x="-20" y="-4" width="40" height="22" rx="4" fill="var(--t1)"/><path d="M-20 -4 Q0 -24 20 -4z" fill="var(--t2)"/>${BUTTON('#fff').replace('<circle r="8"', '<circle r="5"')}`] },
   { name: 'El Jardín de la Abuela', c: '#40C057', theme: ['#69DB7C', '#F783AC', '#FFD43B'], news: 'cuadros más grandes',
-    intro: 'En el jardín los dibujos son más grandes: hasta diez casillas por lado. Empieza siempre por las filas con números grandes y arrastra el dedo para rellenar de una vez.',
+    intro: 'En el jardín los dibujos son más grandes. Empieza por las filas y columnas con números grandes y arrastra el dedo para rellenar de una vez.',
     mid: 'Una mariquita se posa en el hombro de Ovillo. «Ella también estaba en el libro», susurra la gatita. «Vamos a devolverla a su página».',
     outro: 'El jardín florece. Un rastro de hilo rojo sale por la verja hacia el mercadillo del pueblo.',
     tip: 'Los cuadros son más grandes: empieza por los números más altos.',
@@ -44,7 +44,7 @@ const WORLD_DATA = [
     scene: () => `<path d="M0 112 H400 V160 H0z" fill="#8B5A2B"/>` + range(4, i => `<path d="M0 ${120 + i * 10} H400" stroke="#6B4430" stroke-width="3"/>`) + range(9, i => `<g transform="translate(${25 + i * 44} 108)"><path d="M0 0 q-8 -16 0 -24 q8 8 0 24" fill="var(--t1)"/><circle cy="-6" r="5" fill="${i % 2 ? 'var(--t2)' : 'var(--t3)'}"/></g>`),
     decos: [`<path d="M0 -12 q10 0 6 14 q-6 6 -12 0 q-4 -14 6 -14z" fill="#FF922B"/><path d="M0 -12 l-3 -6 M0 -12 l3 -6" stroke="#2F9E44" stroke-width="2"/>`, `<circle r="8" fill="#E8434B"/><path d="M-4 -8 l4 3 l4 -3" stroke="#2F9E44" stroke-width="2" fill="none"/>`, PIXH('var(--t1)'), FLOWER('#FFD43B')],
     landmark: ['El espantapájaros', `<path d="M0 -10 V18 M-14 0 H14" stroke="#8B5A2B" stroke-width="3"/><circle cy="-14" r="6" fill="#FFE0B8"/><path d="M-9 -18 H9 L0 -26z" fill="#E8434B"/><rect x="-7" y="-4" width="14" height="12" fill="#339AF0"/>`] },
-  { name: 'La Niebla del Río', c: '#748FFC', theme: ['#91A7FF', '#ADB5BD', '#FFFFFF'], news: 'pistas escondidas',
+  { name: 'La Niebla del Río', c: '#748FFC', theme: ['#91A7FF', '#ADB5BD', '#FFFFFF'], news: 'números escondidos',
     intro: 'La niebla del río tapa algunos números: en su lugar ves un «?». Se destapan en cuanto rellenas bien una casilla de esa fila o columna. Empieza por las líneas que sí se ven.',
     mid: 'Entre la niebla aparece una barca. La barquera te enseña una pluma negra: «Clotilde pasó por aquí. Iba hacia la estación».',
     outro: 'La niebla se levanta. Al otro lado del puente silba un tren.',
@@ -95,7 +95,7 @@ const WORLD_DATA = [
       `<path d="M0 6 Q100 26 200 6 T400 6" fill="none" stroke="var(--t3)" stroke-width="2"/>` + range(9, i => `<circle cx="${20 + i * 45}" cy="${12 + (i % 2) * 6}" r="5" fill="${['var(--t1)', 'var(--t2)', 'var(--t3)'][i % 3]}"/>`) + `<path d="M0 132 H400 V160 H0z" fill="#C08A4A"/>`,
     decos: [FRAME('#E8434B'), FRAME('#339AF0'), YARN('var(--t1)'), `<circle r="9" fill="var(--t2)"/><path d="M0 9 v10" stroke="#333"/>`],
     landmark: ['La exposición', `<g transform="scale(1.2)">${FRAME('var(--t1)')}</g>`] },
-  { name: 'Cuadros sin Fin', c: '#7950F2', theme: ['#9775FA', '#F783AC', '#FFF3BF'],
+  { name: 'Sorpresas sin Fin', c: '#7950F2', theme: ['#9775FA', '#F783AC', '#FFF3BF'],
     intro: 'El libro de la abuela tiene páginas sin fin. Aquí siguen los cuadros, con todas las reglas mezcladas, para quien quiera más.',
     scene: () => range(24, i => `<rect x="${(i * 97) % 400}" y="${(i * 53) % 110 + 6}" width="${6 + i % 3 * 3}" height="${6 + i % 3 * 3}" rx="1.5" fill="${['#F783AC', '#FFD43B', '#9775FA', '#69DB7C', '#fff'][i % 5]}"/>`) + `<path d="M0 130 Q200 100 400 130 V160 H0Z" fill="var(--t2)"/>`,
     decos: [PIXH('#F783AC'), PIXH('#9775FA'), YARN('#FFD43B'), GRIDSIGN], landmark: ['', ''] },
